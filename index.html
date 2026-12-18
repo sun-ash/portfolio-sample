@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Aashish M — Portfolio</title>
+  <style>
+    /* ---------- RESET & GLOBAL ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --paper: #EDEBE6;
+      --sheet: #F4F2ED;
+      --ink: #141414;
+      --muted: #6D6A63;
+      --cobalt: #1F3FB0;
+      --rule: rgba(20, 20, 20, 0.9);
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --H: min(46vh, 31vw);
+      --ws: 0px; /* set by JS */
+      --d: 0px;  /* set by JS */
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --H: min(60vw, 40svh);
+      }
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: var(--paper);
+      font-family: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+      color: var(--ink);
+    }
+
+    /* Hide native cursor on fine pointers */
+    @media (pointer: fine) {
+      html, body, button, a, .tape, .play-ring, .close-btn {
+        cursor: none;
+      }
+    }
+
+    /* ---------- FONTS (embedded via base64 would go here; using Google Fonts import as fallback) ---------- */
+    @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Inter+Tight:wght@500;600&family=Noto+Sans+JP:wght@500&family=Noto+Serif+SC:wght@700&display=swap');
+
+    /* ---------- PAPER GRAIN ---------- */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      opacity: 0.55;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ---------- LABEL SYSTEM ---------- */
+    .lbl {
+      font-family: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 10.5px;
+      line-height: 1;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .box {
+      display: inline-flex;
+      align-items: center;
+      height: 21px;
+      padding: 0 8px;
+      border: 1px solid var(--rule);
+      text-decoration: none;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    /* ---------- TOP BAR ---------- */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 84px;
+      padding: 0 32px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .top-bar .back {
+      justify-self: start;
+    }
+
+    .top-bar .logo {
+      justify-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--cobalt);
+      text-decoration: none;
+    }
+
+    .logo .cn {
+      font-family: "Noto Serif SC", serif;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .logo .en {
+      font-family: "Inter Tight", sans-serif;
+      font-weight: 600;
+      font-size: 9px;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em; /* optical centering */
+      line-height: 1;
+    }
+
+    .top-bar .career {
+      justify-self: end;
+      color: var(--ink);
+    }
+
+    /* ---------- CATEGORY TABS ---------- */
+    .tabs {
+      position: fixed;
+      left: 50%;
+      top: calc(50% - var(--H) / 2 - 86px);
+      transform: translateX(-50%);
+      display: flex;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .tabs > * {
+      pointer-events: auto;
+    }
+
+    .tab {
+      position: relative;
+      height: 23px;
+      padding: 0 11px;
+      margin-left: -1px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink);
+      font-family: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      transition: color 0.45s var(--ease);
+      z-index: 1;
+      cursor: none;
+    }
+
+    .tab:first-child {
+      margin-left: 0;
+    }
+
+    .tab.active {
+      color: #fff;
+    }
+
+    .tab-indicator {
+      position: absolute;
+      height: 23px;
+      background: var(--cobalt);
+      z-index: 0;
+      transition: width 0.6s var(--ease), transform 0.6s var(--ease);
+      top: 0;
+      left: 0;
+    }
+
+    /* ---------- SHELF (3D STAGE) ---------- */
+    .shelf {
+      position: fixed;
+      left: 0;
+      width: 100%;
+      top: calc(50% - var(--H) / 2 - 40px);
+      height: calc(var(--H) + 80px);
+      perspective: 2200px;
+      perspective-origin: 50% 50%;
+      touch-action: pan-y;
+      z-index: 10;
+    }
+
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+
+    .tape {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .face {
+      position: absolute;
+      top: calc(var(--H) / -2);
+      height: var(--H);
+      backface-visibility: hidden;
+      border-radius: 2px;
+      overflow: hidden;
+      background-repeat: no-repeat;
+    }
+
+    .face::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: var(--shade, 0);
+      pointer-events: none;
+    }
+
+    .sp {
+      width: var(--ws);
+      left: calc(var(--ws) / -2);
+      transform: translateZ(calc(var(--d) / 2));
+    }
+
+    .cv {
+      width: var(--d);
+      left: calc(var(--d) / -2);
+      transform: rotateY(90deg) translateZ(calc(var(--ws) / 2));
+      box-shadow: 0 30px 60px -28px rgba(20, 16, 10, 0.55);
+    }
+
+    /* ---------- PLAY RING ---------- */
+    .play-ring {
+      position: fixed;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--cobalt);
+      color: var(--cobalt);
+      background: rgba(237, 235, 230, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 35;
+      cursor: none;
+      transform-origin: center;
+      will-change: transform;
+      transition: none;
+      pointer-events: auto;
+    }
+
+    .play-ring svg {
+      width: 12px;
+      height: 12px;
+      margin-left: 2px;
+      fill: currentColor;
+    }
+
+    /* ---------- CAPTION ---------- */
+    .caption {
+      position: fixed;
+      left: 50%;
+      top: calc(50% + var(--H) / 2 + 30px);
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      pointer-events: none;
+      z-index: 20;
+      width: min(92vw, 760px);
+    }
+
+    .caption-line {
+      overflow: hidden;
+      width: 100%;
+      text-align: center;
+      position: relative;
+    }
+
+    .caption-line span {
+      display: block;
+      will-change: transform;
+    }
+
+    .caption-title {
+      font-family: "Newsreader", Georgia, serif;
+      font-weight: 400;
+      font-size: 31px;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+
+    .caption-sub {
+      font-family: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+      font-weight: 500;
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    .caption-year {
+      font-family: "Inter Tight", sans-serif;
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    /* ---------- ARROWS ---------- */
+    .arrow {
+      position: fixed;
+      top: calc(50% + var(--H) / 2 + 40px);
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      z-index: 30;
+      cursor: none;
+      transition: none;
+    }
+
+    .arrow-left {
+      left: 20px;
+    }
+
+    .arrow-right {
+      right: 20px;
+    }
+
+    .arrow svg {
+      width: 18px;
+      height: 10px;
+      stroke: currentColor;
+      stroke-width: 1.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ---------- FOOTER ---------- */
+    .footer {
+      position: fixed;
+      left: 32px;
+      right: 32px;
+      bottom: 26px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .footer > * {
+      pointer-events: auto;
+    }
+
+    .footer a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    /* ---------- CUSTOM CURSOR ---------- */
+    .cursor {
+      position: fixed;
+      width: 58px;
+      height: 58px;
+      margin: -29px 0 0 -29px;
+      z-index: 100;
+      pointer-events: none;
+      display: none;
+    }
+
+    @media (pointer: fine) {
+      .cursor {
+        display: block;
+      }
+    }
+
+    .cursor-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      transition: transform 0.5s var(--ease), background-color 0.4s var(--ease), border-color 0.4s var(--ease);
+      will-change: transform;
+    }
+
+    .cursor-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      margin: -3px 0 0 -3px;
+      border-radius: 50%;
+      background: var(--ink);
+      transition: transform 0.4s var(--ease);
+      will-change: transform;
+    }
+
+    .cursor-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "Inter Tight", sans-serif;
+      font-weight: 600;
+      font-size: 10px;
+      line-height: 1.25;
+      letter-spacing: 0.1em;
+      color: #fff;
+      text-align: center;
+      transition: transform 0.45s var(--ease);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .cursor.open .cursor-ring {
+      transform: scale(1.75);
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+    }
+
+    .cursor.open .cursor-dot {
+      transform: scale(0);
+    }
+
+    .cursor.open .cursor-label {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .cursor.spine .cursor-ring {
+      transform: scale(0.72);
+    }
+
+    .cursor.spine .cursor-dot {
+      transform: scale(1);
+    }
+
+    .cursor.btn .cursor-ring {
+      transform: scale(0.55);
+    }
+
+    .cursor.btn .cursor-dot {
+      transform: scale(0);
+    }
+
+    /* ---------- DETAIL DIALOG ---------- */
+    .detail {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--sheet);
+      visibility: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4vw;
+      padding: 110px 6vw 56px 7vw;
+      overflow: hidden;
+      will-change: clip-path, transform;
+    }
+
+    @media (max-width: 767px) {
+      .detail {
+        grid-template-columns: 1fr;
+        padding: 84px 22px 40px;
+        gap: 24px;
+        overflow-y: auto;
+      }
+    }
+
+    .detail-close {
+      position: absolute;
+      top: 32px;
+      left: 31px;
+      z-index: 5;
+      background: var(--sheet);
+      cursor: none;
+    }
+
+    @media (max-width: 767px) {
+      .detail-close {
+        top: 16px;
+        left: 21px;
+      }
+    }
+
+    .detail-logo {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    @media (max-width: 767px) {
+      .detail-logo {
+        height: 64px;
+      }
+    }
+
+    .detail-logo .logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--cobalt);
+    }
+
+    .detail-logo .cn {
+      font-family: "Noto Serif SC", serif;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .detail-logo .en {
+      font-family: "Inter Tight", sans-serif;
+      font-weight: 600;
+      font-size: 9px;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      line-height: 1;
+    }
+
+    @media (max-width: 767px) {
+      .detail-logo .cn {
+        font-size: 17px;
+      }
+      .detail-logo .en {
+        font-size: 7.5px;
+      }
+    }
+
+    .detail-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      max-width: 520px;
+      justify-self: end;
+      width: 100%;
+      z-index: 2;
+    }
+
+    @media (max-width: 767px) {
+      .detail-left {
+        justify-self: start;
+        max-width: none;
+        order: 2;
+      }
+    }
+
+    .detail-line {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .detail-line > * {
+      display: block;
+      will-change: transform;
+    }
+
+    .detail-sub {
+      font-family: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+      font-weight: 500;
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    .detail-title {
+      font-family: "Newsreader", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(44px, 5.4vw, 84px);
+      line-height: 1;
+      letter-spacing: -0.025em;
+    }
+
+    .detail-meta {
+      font-family: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+      font-weight: 500;
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .detail-desc {
+      font-family: "Newsreader", Georgia, serif;
+      font-weight: 400;
+      font-size: 17px;
+      line-height: 1.5;
+      max-width: 42ch;
+    }
+
+    .detail-credit {
+      font-family: "Newsreader", Georgia, serif;
+      font-weight: 400;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .detail-watch {
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 20px;
+      margin-top: 10px;
+      border: 1px solid var(--cobalt);
+      color: var(--cobalt);
+      background: transparent;
+      font-family: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      cursor: none;
+      align-self: flex-start;
+    }
+
+    .detail-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      z-index: 1;
+    }
+
+    @media (max-width: 767px) {
+      .detail-right {
+        order: 1;
+        height: 46svh;
+        width: 100%;
+      }
+    }
+
+    .poster-wrap {
+      height: min(100%, 78vh);
+      aspect-ratio: 474 / 900;
+      max-width: 100%;
+    }
+
+    @media (max-width: 767px) {
+      .poster-wrap {
+        height: 46svh;
+        width: auto;
+      }
+    }
+
+    .poster-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ---------- REDUCED MOTION ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      .caption-line span,
+      .detail-line > *,
+      .cursor-ring,
+      .cursor-dot,
+      .cursor-label,
+      .tab,
+      .tab-indicator {
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAPER GRAIN -->
+  <div class="grain"></div>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <a href="#" class="box lbl back">BACK / 戻る</a>
+    <a href="#" class="logo">
+      <span class="cn">阿希什·姆</span>
+      <span class="en">AASHISH M</span>
+    </a>
+    <span class="lbl career">EXPERIENCE 2014年〜2026年</span>
+  </header>
+
+  <!-- CATEGORY TABS -->
+  <nav class="tabs" aria-label="Categories">
+    <div class="tab-indicator" id="tabIndicator"></div>
+    <button class="tab" data-cat="all">All / すべて</button>
+    <button class="tab" data-cat="fullstack">Fullstack</button>
+    <button class="tab" data-cat="frontend">Frontend</button>
+    <button class="tab" data-cat="design">Design</button>
+    <button class="tab" data-cat="tooling">Tooling</button>
+  </nav>
+
+  <!-- SHELF -->
+  <section class="shelf" aria-label="Portfolio shelf">
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <!-- PLAY RING -->
+  <button class="play-ring" id="playRing" aria-label="Open project">
+    <svg viewBox="0 0 12 12"><polygon points="2,1 11,6 2,11" /></svg>
+  </button>
+
+  <!-- CAPTION -->
+  <div class="caption" aria-live="polite">
+    <div class="caption-line caption-title" id="capTitle"><span></span></div>
+    <div class="caption-line caption-sub" id="capSub"><span></span></div>
+    <div class="caption-line caption-year" id="capYear"><span></span></div>
+  </div>
+
+  <!-- ARROWS -->
+  <button class="arrow arrow-left" id="arrowLeft" aria-label="Previous project">
+    <svg viewBox="0 0 18 10"><path d="M5 1 L1 5 L5 9 M1 5 L17 5" /></svg>
+  </button>
+  <button class="arrow arrow-right" id="arrowRight" aria-label="Next project">
+    <svg viewBox="0 0 18 10"><path d="M13 1 L17 5 L13 9 M17 5 L1 5" /></svg>
+  </button>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <span class="lbl">© AASHISH M. ALL RIGHTS RESERVED.</span>
+    <span class="lbl"><a href="#">GH</a> / <a href="#">LI</a></span>
+  </footer>
+
+  <!-- CUSTOM CURSOR -->
+  <div class="cursor" id="cursor">
+    <div class="cursor-ring"></div>
+    <div class="cursor-dot"></div>
+    <div class="cursor-label"><span>VIEW</span><span>開く</span></div>
+  </div>
+
+  <!-- DETAIL DIALOG -->
+  <div class="detail" id="detail" role="dialog" aria-modal="true">
+    <button class="box lbl detail-close" id="detailClose">CLOSE / 閉じる</button>
+    <div class="detail-logo">
+      <div class="logo">
+        <span class="cn">阿希什·姆</span>
+        <span class="en">AASHISH M</span>
+      </div>
+    </div>
+    <div class="detail-left">
+      <div class="detail-line"><span class="detail-sub" id="dSub"></span></div>
+      <div class="detail-line"><span class="detail-title" id="dTitle"></span></div>
+      <div class="detail-line"><span class="detail-meta" id="dMeta"></span></div>
+      <div class="detail-line"><span class="detail-desc" id="dDesc"></span></div>
+      <div class="detail-line"><span class="detail-credit" id="dCredit"></span></div>
+      <div class="detail-line"><button class="detail-watch" id="dWatch">VIEW DEMO / デモを見る</button></div>
+    </div>
+    <div class="detail-right">
+      <div class="poster-wrap">
+        <svg id="posterSvg" viewBox="0 0 474 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <mask id="inkMask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="874" height="1300">
+              <g filter="url(#inkFilter)">
+                <circle id="blob0" cx="150" cy="330" r="0" fill="white"/>
+                <circle id="blob1" cx="340" cy="600" r="0" fill="white"/>
+                <circle id="blob2" cx="250" cy="120" r="0" fill="white"/>
+                <circle id="blob3" cx="90" cy="760" r="0" fill="white"/>
+                <circle id="blob4" cx="400" cy="250" r="0" fill="white"/>
+                <circle id="blob5" cx="260" cy="860" r="0" fill="white"/>
+                <circle id="blob6" cx="230" cy="470" r="0" fill="white"/>
+              </g>
+            </mask>
+            <filter id="inkFilter" x="-30%" y="-30%" width="160%" height="160%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="7" result="noise"/>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <clipPath id="posterClip">
+              <rect x="0" y="0" width="474" height="900"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#posterClip)" mask="url(#inkMask)">
+            <image id="posterImage" x="0" y="0" width="474" height="900" preserveAspectRatio="none"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // =====================================================================
+      // 1. DATA
+      // =====================================================================
+
+      const SHEET = {
+        covers: [
+          'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_010644_837e04ca-2418-45c1-b8e0-0233265c4cd5.png&w=1744&q=85',
+          1744, 2336
+        ],
+        spines: [
+          'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_010738_a3e47ead-18f2-4974-9468-06d16a25edc5.png&w=2688&q=85',
+          2688, 1152
+        ],
+        fix: [
+          'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_010831_3ebb874b-93dc-433e-87ed-6299aba720f0.png&w=1520&q=85',
+          1520, 2688
+        ],
+        fix2: [
+          'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_092020_f96bc094-db7b-46de-9298-074a24e0a3b8.png&w=1520&q=85',
+          1520, 2688
+        ]
+      };
+
+      const CROP = {
+        'spine-engine':    ['spines', 266, 31, 189, 1089],
+        'spine-bluehour':  ['spines', 492, 31, 189, 1089],
+        'spine-portfolio': ['fix',    197, 54, 324, 2566],
+        'spine-summer':    ['spines', 937, 31, 188, 1089],
+        'spine-green':     ['spines', 1157, 31, 185, 1090],
+        'spine-noon':      ['spines', 44, 32, 184, 1088],
+        'spine-analytics': ['fix2',   371, 15, 349, 2655],
+        'spine-birds':     ['spines', 1573, 31, 183, 1089],
+        'spine-storm':     ['fix2',   808, 15, 347, 2656],
+        'spine-tide':      ['spines', 2012, 31, 188, 1089],
+        'spine-war':       ['spines', 2236, 31, 189, 1089],
+        'spine-door':      ['spines', 2462, 31, 188, 1089],
+
+        'cover-engine':    ['covers', 497, 72, 344, 659],
+        'cover-bluehour':  ['covers', 914, 72, 342, 659],
+        'cover-portfolio': ['covers', 1332, 72, 344, 659],
+        'cover-summer':    ['covers', 74, 813, 344, 676],
+        'cover-green':     ['covers', 497, 815, 344, 674],
+        'cover-noon':      ['covers', 74, 72, 347, 659],
+        'cover-analytics': ['covers', 915, 815, 342, 675],
+        'cover-birds':     ['covers', 1331, 815, 345, 675],
+        'cover-storm':     ['covers', 74, 1571, 345, 681],
+        'cover-tide':      ['covers', 496, 1577, 343, 678],
+        'cover-war':       ['covers', 913, 1579, 343, 676],
+        'cover-door':      ['covers', 1331, 1579, 344, 677]
+      };
+
+      const FILMS = [
+        { id: 'engine',    title: 'Portfolio Engine',    romaji: 'PORTFOLIO ENGINE',    kanji: 'ポートフォリオ', year: 2014, genre: 'Fullstack', minutes: 6,  desc: 'A static site generator that turns a folder of markdown into a fast, animated portfolio with zero configuration.' },
+        { id: 'bluehour',  title: 'Blue Hour Dashboard', romaji: 'BLUE HOUR DASH',      kanji: 'ブルーアワー',    year: 2016, genre: 'Fullstack', minutes: 10, desc: 'A real-time analytics dashboard for a boutique agency, built around a single evening\'s worth of live data.' },
+        { id: 'portfolio', title: 'River of Data',       romaji: 'RIVER OF DATA',       kanji: 'データの川',      year: 2018, genre: 'Frontend',  minutes: 8,  desc: 'An interactive data story that traces a river of open data from source to sea, one scroll at a time.' },
+        { id: 'summer',    title: 'Last Summer Portfolio', romaji: 'LAST SUMMER',       kanji: '最後の夏',        year: 2019, genre: 'Design',    minutes: 4,  desc: 'A summer-themed personal portfolio with hand-drawn illustrations and a shelf of animated project cards.' },
+        { id: 'green',     title: 'Green Path',          romaji: 'GREEN PATH',          kanji: '緑の道',          year: 2020, genre: 'Frontend',  minutes: 7,  desc: 'A sustainability tracker that turns daily habits into a growing forest of visual progress.' },
+        { id: 'noon',      title: 'Noon in Ashes',       romaji: 'NOON IN ASHES',       kanji: '灰の正午',        year: 2021, genre: 'Design',    minutes: 12, desc: 'A WebGL experience for a fictional desert film festival, with a white-hot sun and a shifting dune of particles.' },
+        { id: 'analytics', title: 'Analytics Dash',      romaji: 'ANALYTICS DASH',      kanji: '分析ダッシュ',    year: 2021, genre: 'Fullstack', minutes: 9,  desc: 'A dark-mode analytics suite with custom chart components, query caching and a keyboard-first interface.' },
+        { id: 'birds',     title: 'Fallen Birds',        romaji: 'FALLEN BIRDS',        kanji: '落ちた鳥',        year: 2022, genre: 'Frontend',  minutes: 8,  desc: 'A generative sound toy where birds scatter and reassemble as you drag through a frontier town of code.' },
+        { id: 'storm',     title: 'Light in the Storm',  romaji: 'LIGHT IN THE STORM',  kanji: '嵐の灯',          year: 2022, genre: 'Design',    minutes: 11, desc: 'A lighthouse-themed weather app whose 3D beam sweeps across a stormy sea of live forecast data.' },
+        { id: 'tide',      title: 'Long Tide',           romaji: 'LONG TIDE',           kanji: '長い潮',          year: 2023, genre: 'Frontend',  minutes: 6,  desc: 'A tide-clock for a fishing harbour, with an SVG tidal curve that fills and empties with the real tide.' },
+        { id: 'war',       title: 'Quiet War',           romaji: 'QUIET WAR',           kanji: '静かな戦争',      year: 2024, genre: 'Tooling',   minutes: 5,  desc: 'A silent build-war tool that compares two project configs and reports every difference as a garden wall.' },
+        { id: 'door',      title: 'Red Door',            romaji: 'RED DOOR',            kanji: '赤い扉',          year: 2025, genre: 'Tooling',   minutes: 13, desc: 'A browser-based film-reel inspector written in Rust and WASM, with a WebGL corridor of unknown frames.' }
+      ];
+
+      const CATEGORIES = {
+        all: [0,1,2,3,4,5,6,7,8,9,10,11],
+        fullstack: [0,1,6],
+        frontend: [2,4,7,9],
+        design: [3,5,8],
+        tooling: [10,11]
+      };
+
+      // =====================================================================
+      // 2. DOM REFS
+      // =====================================================================
+
+      const stage = document.getElementById('stage');
+      const capTitle = document.querySelector('#capTitle span');
+      const capSub = document.querySelector('#capSub span');
+      const capYear = document.querySelector('#capYear span');
+      const playRing = document.getElementById('playRing');
+      const arrowLeft = document.getElementById('arrowLeft');
+      const arrowRight = document.getElementById('arrowRight');
+      const cursor = document.getElementById('cursor');
+      const detail = document.getElementById('detail');
+      const detailClose = document.getElementById('detailClose');
+      const dSub = document.getElementById('dSub');
+      const dTitle = document.getElementById('dTitle');
+      const dMeta = document.getElementById('dMeta');
+      const dDesc = document.getElementById('dDesc');
+      const dCredit = document.getElementById('dCredit');
+      const posterImage = document.getElementById('posterImage');
+      const blobs = [
+        document.getElementById('blob0'),
+        document.getElementById('blob1'),
+        document.getElementById('blob2'),
+        document.getElementById('blob3'),
+        document.getElementById('blob4'),
+        document.getElementById('blob5'),
+        document.getElementById('blob6')
+      ];
+      const tabIndicator = document.getElementById('tabIndicator');
+      const tabs = Array.from(document.querySelectorAll('.tab'));
+
+      // =====================================================================
+      // 3. STATE
+      // =====================================================================
+
+      let H = 0, ws = 0, d = 0, gap = 0;
+      let W = window.innerWidth, Hv = window.innerHeight;
+      let s = 18; // initial scroll (index 6 + 12)
+      let T = 18;
+      let hover = -1;
+      let active = 6;
+      let mx = W / 2, my = Hv / 2;
+      let cx = mx, cy = my;
+      let tiltX = 0, tiltY = 0;
+      let onCover = false;
+      let isOpen = false;
+      let dragActive = false;
+      let dragStartX = 0, dragStartT = 0;
+      let dragMoved = false;
+      let suppressClick = false;
+      let wheelTimer = null;
+      let rafId = null;
+      let lastTime = 0;
+      let detailAnimations = [];
+      let blobRaf = null;
+      let blobStart = 0;
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // =====================================================================
+      // 4. GEOMETRY
+      // =====================================================================
+
+      function measureH() {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;height:var(--H);width:1px;';
+        document.body.appendChild(probe);
+        const h = probe.getBoundingClientRect().height;
+        probe.remove();
+        return h;
+      }
+
+      function updateGeometry() {
+        W = window.innerWidth;
+        Hv = window.innerHeight;
+        H = measureH();
+        ws = H * 142 / 840;
+        d = H * 474 / 900;
+        gap = H * 0.03;
+        stage.style.setProperty('--ws', ws + 'px');
+        stage.style.setProperty('--d', d + 'px');
+        document.documentElement.style.setProperty('--ws', ws + 'px');
+        document.documentElement.style.setProperty('--d', d + 'px');
+        buildTapes();
+        updatePlayRingPosition();
+      }
+
+      function updatePlayRingPosition() {
+        const shelfCenterY = Hv / 2 - 40 + (H + 80) / 2; // approximate shelf centre
+        playRing.style.left = (W / 2 - 0.5 * d - 6) + 'px';
+        playRing.style.top = (shelfCenterY + 0.36 * H) + 'px';
+      }
+
+      // =====================================================================
+      // 5. BUILD TAPES
+      // =====================================================================
+
+      let tapes = [];
+
+      function buildTapes() {
+        stage.innerHTML = '';
+        tapes = [];
+        for (let copy = 0; copy < 3; copy++) {
+          for (let i = 0; i < 12; i++) {
+            const film = FILMS[i];
+            const v = copy * 12 + i;
+            const el = document.createElement('div');
+            el.className = 'tape';
+            el.dataset.v = v;
+            el.dataset.i = i;
+
+            const sp = document.createElement('div');
+            sp.className = 'face sp';
+            const cv = document.createElement('div');
+            cv.className = 'face cv';
+
+            // set background crops
+            setCropBackground(sp, 'spine-' + film.id);
+            setCropBackground(cv, 'cover-' + film.id);
+
+            el.appendChild(sp);
+            el.appendChild(cv);
+            stage.appendChild(el);
+
+            // hover events
+            el.addEventListener('pointerenter', () => { hover = v; });
+            el.addEventListener('pointerleave', () => { if (hover === v) hover = -1; });
+
+            tapes.push({ el, sp, cv, v, i, film });
+          }
+        }
+      }
+
+      function setCropBackground(el, key) {
+        const crop = CROP[key];
+        if (!crop) return;
+        const [sheetId, x, y, w, h] = crop;
+        const sheet = SHEET[sheetId];
+        if (!sheet) return;
+        const [url, Ws, Hs] = sheet;
+        el.style.backgroundImage = `url(${url})`;
+        el.style.backgroundSize = `${(Ws / w * 100)}% ${(Hs / h * 100)}%`;
+        el.style.backgroundPosition = `${(x / (Ws - w) * 100)}% ${(y / (Hs - h) * 100)}%`;
+      }
+
+      // =====================================================================
+      // 6. MATH HELPERS
+      // =====================================================================
+
+      function smoothstep(x) {
+        x = Math.max(0, Math.min(1, x));
+        return x * x * (3 - 2 * x);
+      }
+
+      function B(r) {
+        if (Math.abs(r) < 1) {
+          return (r + Math.sin(Math.PI * r) / Math.PI) / 2;
+        }
+        return r > 0 ? 0.5 : -0.5;
+      }
+
+      function F(r) {
+        return r * (ws + gap) + (d - ws + 1.6 * gap) * B(r);
+      }
+
+      function clamp(v, a, b) {
+        return Math.max(a, Math.min(b, v));
+      }
+
+      function sign(x) {
+        return x > 0 ? 1 : x < 0 ? -1 : 0;
+      }
+
+      // =====================================================================
+      // 7. MAIN LOOP
+      // =====================================================================
+
+      function tick(now) {
+        if (!lastTime) lastTime = now;
+        let dt = Math.min(50, now - lastTime) / 1000;
+        lastTime = now;
+
+        // --- spring ---
+        const k = reducedMotion ? 1 : (dragActive ? 18 : 5.2);
+        const alpha = 1 - Math.exp(-k * dt);
+        s += (T - s) * alpha;
+        if (Math.abs(T - s) < 1e-4) s = T;
+
+        // --- normalise ---
+        if (Math.abs(s) > 48) {
+          const shift = Math.round(s / 12) * 12;
+          s -= shift;
+          T -= shift;
+        }
+
+        // --- caption active ---
+        const newActive = ((Math.round(s) % 12) + 12) % 12;
+        if (newActive !== active) {
+          const dir = sign(T - s) || 1;
+          active = newActive;
+          swapCaption(dir);
+          updateTabIndicator(active);
+        }
+
+        // --- cursor ---
+        const cAlpha = 1 - Math.exp(-16 * dt);
+        cx += (mx - cx) * cAlpha;
+        cy += (my - cy) * cAlpha;
+        cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+
+        // --- tilt ---
+        const shelfCenterY = Hv / 2 - 40 + (H + 80) / 2;
+        const settled = Math.abs(T - s) < 0.3;
+        const onCoverNow = !isOpen && settled &&
+          Math.abs(mx - W / 2) < 0.55 * d &&
+          Math.abs(my - shelfCenterY) < 0.55 * H;
+        onCover = onCoverNow;
+
+        let targetTiltY, targetTiltX;
+        if (onCover) {
+          targetTiltY = ((mx - W / 2) / (0.55 * d)) * 9;
+          targetTiltX = -((my - shelfCenterY) / (H / 2)) * 6;
+        } else {
+          targetTiltY = ((mx - W / 2) / W) * 5;
+          targetTiltX = 0;
+        }
+        const tAlpha = 1 - Math.exp(-7 * dt);
+        tiltY += (targetTiltY - tiltY) * tAlpha;
+        tiltX += (targetTiltX - tiltX) * tAlpha;
+
+        // --- cursor state ---
+        updateCursorState();
+
+        // --- play ring scale ---
+        const ringScale = isOpen ? 0 : smoothstep(Math.max(0, 1 - Math.abs(T - s) * 3));
+        playRing.style.transform = `translate(-50%, -50%) scale(${ringScale})`;
+        playRing.style.opacity = '1'; // no opacity fade; scale is enough
+
+        // --- tapes ---
+        const halfW = W / 2;
+        const cullDist = halfW + 1.5 * d;
+
+        for (const tape of tapes) {
+          let r = ((tape.v - s) % 36 + 36) % 36;
+          if (r > 18) r -= 36;
+
+          const x = F(r);
+          if (Math.abs(x) > cullDist) {
+            tape.el.style.visibility = 'hidden';
+            continue;
+          }
+          tape.el.style.visibility = 'visible';
+
+          const o = smoothstep(Math.max(0, 1 - Math.abs(r)));
+
+          // hover lift
+          let lift = 0;
+          if (hover === tape.v && Math.abs(r) > 0.5) {
+            lift = 1;
+          }
+          // ease lift toward target (simplified: instant-ish)
+          const liftAlpha = reducedMotion ? 1 : 1 - Math.exp(-12 * dt);
+          tape._lift = (tape._lift || 0) + (lift - (tape._lift || 0)) * liftAlpha;
+
+          const rotY = -90 * o + tiltY * o;
+          const rotX = tiltX * o;
+          const rotZ = -4.5 * o;
+          const tz = o * 0.2 * H;
+          const ty = -o * 0.025 * H - (tape._lift || 0) * 0.045 * H;
+
+          tape.el.style.transform =
+            `translate3d(${x}px, ${ty}px, ${tz}px) rotateZ(${rotZ}deg) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+          tape.el.style.zIndex = Math.round(100 - Math.abs(r) * 4);
+
+          const shadeSpine = o * 0.55;
+          const shadeCover = (1 - o) * 0.5;
+          tape.sp.style.setProperty('--shade', shadeSpine);
+          tape.cv.style.setProperty('--shade', shadeCover);
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      // =====================================================================
+      // 8. CURSOR
+      // =====================================================================
+
+      function updateCursorState() {
+        if (isOpen) {
+          cursor.classList.remove('spine', 'btn', 'open');
+          return;
+        }
+        // check if over a button/link outside shelf
+        const el = document.elementFromPoint(mx, my);
+        let isBtn = false;
+        if (el) {
+          isBtn = !!(el.closest('button, a, .tab, .arrow, .play-ring, .detail-close, .detail-watch'));
+          if (el.closest('.shelf')) isBtn = false;
+        }
+        if (onCover) {
+          cursor.classList.add('open');
+          cursor.classList.remove('spine', 'btn');
+        } else if (isBtn) {
+          cursor.classList.add('btn');
+          cursor.classList.remove('spine', 'open');
+        } else if (hover !== -1 && Math.abs(((hover - s) % 36 + 36) % 36 - (hover > s ? 0 : 36)) > 0.5) {
+          // over a non-active spine
+          cursor.classList.add('spine');
+          cursor.classList.remove('btn', 'open');
+        } else {
+          cursor.classList.remove('spine', 'btn', 'open');
+        }
+      }
+
+      // =====================================================================
+      // 9. CAPTION SWAP
+      // =====================================================================
+
+      function swapCaption(dir) {
+        const film = FILMS[active];
+        const title = film.title;
+        const sub = `${film.romaji} / ${film.kanji}`;
+        const year = String(film.year);
+
+        swapLine(capTitle, title, dir);
+        swapLine(capSub, sub, dir);
+        swapLine(capYear, year, dir);
+      }
+
+      function swapLine(container, text, dir) {
+        const old = container.querySelector('span:not(.leaving)');
+        const span = document.createElement('span');
+        span.textContent = text;
+        span.style.position = 'absolute';
+        span.style.left = '0';
+        span.style.top = '0';
+        span.style.width = '100%';
+        span.style.transform = `translateY(${dir * 105}%)`;
+        container.appendChild(span);
+
+        if (reducedMotion) {
+          if (old) old.remove();
+          span.style.position = '';
+          span.style.transform = '';
+          return;
+        }
+
+        requestAnimationFrame(() => {
+          span.style.transition = 'transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+          span.style.transform = 'translateY(0)';
+        });
+
+        if (old) {
+          old.classList.add('leaving');
+          old.style.transition = 'transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+          old.style.transform = `translateY(${-dir * 105}%)`;
+          setTimeout(() => {
+            if (old.parentNode) old.remove();
+          }, 700);
+        }
+
+        // clean up old non-leaving spans
+        container.querySelectorAll('span').forEach(sp => {
+          if (sp !== span && !sp.classList.contains('leaving')) {
+            sp.remove();
+          }
+        });
+      }
+
+      // =====================================================================
+      // 10. TAB INDICATOR
+      // =====================================================================
+
+      function updateTabIndicator(filmIndex) {
+        const film = FILMS[filmIndex];
+        let cat = 'all';
+        for (const [k, arr] of Object.entries(CATEGORIES)) {
+          if (k !== 'all' && arr.includes(filmIndex)) {
+            cat = k;
+            break;
+          }
+        }
+        const activeTab = tabs.find(t => t.dataset.cat === cat);
+        if (!activeTab) return;
+        tabs.forEach(t => t.classList.toggle('active', t === activeTab));
+        tabIndicator.style.width = activeTab.offsetWidth + 'px';
+        tabIndicator.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+      }
+
+      // =====================================================================
+      // 11. INPUT HANDLERS
+      // =====================================================================
+
+      function goTo(index, immediate) {
+        const base = Math.floor(T / 12) * 12;
+        let target = base + index;
+        // shortest way
+        while (target - T > 6) target -= 12;
+        while (target - T < -6) target += 12;
+        T = target;
+        if (immediate) s = T;
+      }
+
+      arrowLeft.addEventListener('click', () => { T = Math.round(T) - 1; });
+      arrowRight.addEventListener('click', () => { T = Math.round(T) + 1; });
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const cat = tab.dataset.cat;
+          if (cat === 'all') {
+            goTo(0);
+            return;
+          }
+          const arr = CATEGORIES[cat];
+          if (!arr) return;
+          // find nearest in arr
+          let best = arr[0];
+          let bestDist = Infinity;
+          for (const idx of arr) {
+            const base = Math.floor(T / 12) * 12;
+            let tgt = base + idx;
+            while (tgt - T > 6) tgt -= 12;
+            while (tgt - T < -6) tgt += 12;
+            const dist = Math.abs(tgt - T);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = tgt;
+            }
+          }
+          T = best;
+        });
+      });
+
+      // wheel
+      window.addEventListener('wheel', (e) => {
+        if (isOpen) return;
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        T += delta / (ws + gap) * 0.5;
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => {
+          T = Math.round(T);
+        }, 160);
+      }, { passive: true });
+
+      // drag
+      const shelfEl = document.querySelector('.shelf');
+      shelfEl.addEventListener('pointerdown', (e) => {
+        if (isOpen) return;
+        dragActive = false;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartT = T;
+        shelfEl.setPointerCapture(e.pointerId);
+      });
+
+      shelfEl.addEventListener('pointermove', (e) => {
+        if (e.buttons === 0) return;
+        const dx = e.clientX - dragStartX;
+        if (!dragActive && Math.abs(dx) > 5) {
+          dragActive = true;
+        }
+        if (dragActive) {
+          dragMoved = true;
+          T = dragStartT - dx / (ws + gap);
+        }
+      });
+
+      shelfEl.addEventListener('pointerup', (e) => {
+        if (dragActive) {
+          T = Math.round(T);
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 50);
+        }
+        dragActive = false;
+        shelfEl.releasePointerCapture(e.pointerId);
+      });
+
+      // click on tape
+      stage.addEventListener('click', (e) => {
+        if (suppressClick) return;
+        if (isOpen) return;
+        const tapeEl = e.target.closest('.tape');
+        if (!tapeEl) return;
+        const v = parseInt(tapeEl.dataset.v, 10);
+        let r = ((v - s) % 36 + 36) % 36;
+        if (r > 18) r -= 36;
+        if (Math.abs(r) < 0.5) {
+          openDetail();
+        } else {
+          T = Math.round(T + r);
+        }
+      });
+
+      // keyboard
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          T = Math.round(T) - 1;
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          T = Math.round(T) + 1;
+        } else if (e.key === 'Enter') {
+          if (!isOpen && document.activeElement === document.body) {
+            openDetail();
+          }
+        } else if (e.key === 'Escape') {
+          if (isOpen) closeDetail();
+        }
+      });
+
+      // mouse move
+      window.addEventListener('pointermove', (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+      });
+
+      // play ring
+      playRing.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openDetail();
+      });
+
+      // =====================================================================
+      // 12. DETAIL OPEN / CLOSE
+      // =====================================================================
+
+      function fillDetail() {
+        const film = FILMS[active];
+        dSub.textContent = `${film.romaji} / ${film.kanji}`;
+        dTitle.textContent = film.title;
+        dMeta.textContent = `${film.year} / ${film.genre.toUpperCase()} / ${film.minutes} WEEKS`;
+        dDesc.textContent = film.desc;
+        dCredit.textContent = 'Designed and built by Aashish M. 作品集';
+
+        // poster image
+        const crop = CROP['cover-' + film.id];
+        if (crop) {
+          const [sheetId, x, y, w, h] = crop;
+          const sheet = SHEET[sheetId];
+          const [url, Ws, Hs] = sheet;
+          posterImage.setAttribute('href', url);
+          posterImage.setAttribute('x', -x * 474 / w);
+          posterImage.setAttribute('y', -y * 900 / h);
+          posterImage.setAttribute('width', Ws * 474 / w);
+          posterImage.setAttribute('height', Hs * 900 / h);
+        }
+      }
+
+      function openDetail() {
+        if (isOpen) return;
+        isOpen = true;
+        T = Math.round(T);
+        s = T;
+        fillDetail();
+
+        // reset blobs
+        blobs.forEach(b => b.setAttribute('r', '0'));
+
+        // find active tape's cover rect
+        const activeTape = tapes.find(t => t.i === active && Math.abs(t.v - s) < 12);
+        let coverRect = { left: W / 2 - d / 2, top: Hv / 2 - H / 2, width: d, height: H };
+        if (activeTape) {
+          const rect = activeTape.cv.getBoundingClientRect();
+          if (rect.width > 0) coverRect = rect;
+        }
+
+        detail.style.visibility = 'visible';
+        detail.style.transformOrigin = `${coverRect.left + coverRect.width / 2}px ${coverRect.top + coverRect.height / 2}px`;
+
+        const top = coverRect.top;
+        const right = W - (coverRect.left + coverRect.width);
+        const bottom = Hv - (coverRect.top + coverRect.height);
+        const left = coverRect.left;
+
+        const fromClip = `inset(${top}px ${right}px ${bottom}px ${left}px round 3px)`;
+        const toClip = 'inset(0px 0px 0px 0px round 0px)';
+
+        if (reducedMotion) {
+          detail.style.clipPath = toClip;
+          detail.style.transform = 'rotate(0deg)';
+          showDetailText(true);
+          startBlobReveal(true);
+          return;
+        }
+
+        const anim = detail.animate([
+          { clipPath: fromClip, transform: 'rotate(-4.5deg)' },
+          { clipPath: toClip, transform: 'rotate(0deg)' }
+        ], {
+          duration: 1050,
+          easing: 'cubic-bezier(0.76, 0, 0.18, 1)',
+          fill: 'both'
+        });
+        detailAnimations.push(anim);
+        anim.onfinish = () => {
+          detail.style.clipPath = toClip;
+          detail.style.transform = 'rotate(0deg)';
+        };
+
+        // text rises
+        const lines = [
+          dSub.parentElement,
+          dTitle.parentElement,
+          dMeta.parentElement,
+          dDesc.parentElement,
+          dCredit.parentElement,
+          dWatch.parentElement
+        ];
+        lines.forEach((line, i) => {
+          const span = line.firstElementChild;
+          if (!span) return;
+          span.style.transform = 'translateY(110%)';
+          requestAnimationFrame(() => {
+            const a = span.animate([
+              { transform: 'translateY(110%)' },
+              { transform: 'translateY(0)' }
+            ], {
+              duration: 900,
+              delay: 620 + i * 75,
+              easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+              fill: 'both'
+            });
+            detailAnimations.push(a);
+          });
+        });
+
+        startBlobReveal(false);
+      }
+
+      function showDetailText(instant) {
+        const lines = [
+          dSub.parentElement,
+          dTitle.parentElement,
+          dMeta.parentElement,
+          dDesc.parentElement,
+          dCredit.parentElement,
+          dWatch.parentElement
+        ];
+        lines.forEach((line, i) => {
+          const span = line.firstElementChild;
+          if (!span) return;
+          span.style.transform = 'translateY(0)';
+        });
+      }
+
+      function startBlobReveal(instant) {
+        if (blobRaf) cancelAnimationFrame(blobRaf);
+        const delays = [0, 120, 220, 300, 360, 420, 180];
+        const duration = 1250;
+        const startOffset = 520;
+        const startTime = performance.now() - (instant ? 5000 : 0);
+
+        function step(now) {
+          const elapsed = now - startTime - (instant ? 0 : startOffset);
+          for (let i = 0; i < blobs.length; i++) {
+            const localElapsed = elapsed - delays[i];
+            if (localElapsed <= 0) {
+              blobs[i].setAttribute('r', '0');
+              continue;
+            }
+            const p = Math.min(1, localElapsed / duration);
+            const r = 720 * (1 - Math.pow(1 - p, 3));
+            blobs[i].setAttribute('r', r);
+          }
+          if (elapsed < 2400 + 200) {
+            blobRaf = requestAnimationFrame(step);
+          } else {
+            blobs.forEach(b => b.setAttribute('r', '720'));
+          }
+        }
+        blobRaf = requestAnimationFrame(step);
+      }
+
+      function closeDetail() {
+        if (!isOpen) return;
+        isOpen = false;
+
+        // find active tape's cover rect again
+        const activeTape = tapes.find(t => t.i === active && Math.abs(t.v - s) < 12);
+        let coverRect = { left: W / 2 - d / 2, top: Hv / 2 - H / 2, width: d, height: H };
+        if (activeTape) {
+          const rect = activeTape.cv.getBoundingClientRect();
+          if (rect.width > 0) coverRect = rect;
+        }
+
+        const top = coverRect.top;
+        const right = W - (coverRect.left + coverRect.width);
+        const bottom = Hv - (coverRect.top + coverRect.height);
+        const left = coverRect.left;
+        const toClip = `inset(${top}px ${right}px ${bottom}px ${left}px round 3px)`;
+
+        if (reducedMotion) {
+          detail.style.visibility = 'hidden';
+          detail.style.clipPath = '';
+          detail.style.transform = '';
+          detailAnimations.forEach(a => a.cancel());
+          detailAnimations = [];
+          return;
+        }
+
+        const anim = detail.animate([
+          { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'rotate(0deg)' },
+          { clipPath: toClip, transform: 'rotate(-4.5deg)' }
+        ], {
+          duration: 850,
+          easing: 'cubic-bezier(0.76, 0, 0.18, 1)',
+          fill: 'both'
+        });
+        detailAnimations.push(anim);
+        anim.onfinish = () => {
+          detail.style.visibility = 'hidden';
+          detail.style.clipPath = '';
+          detail.style.transform = '';
+          detailAnimations.forEach(a => a.cancel());
+          detailAnimations = [];
+          if (blobRaf) { cancelAnimationFrame(blobRaf); blobRaf = null; }
+        };
+      }
+
+      detailClose.addEventListener('click', closeDetail);
+
+      // =====================================================================
+      // 13. PRELOAD SHEETS
+      // =====================================================================
+
+      function preloadSheets() {
+        Object.values(SHEET).forEach(([url]) => {
+          const img = new Image();
+          img.src = url;
+        });
+      }
+
+      // =====================================================================
+      // 14. INIT
+      // =====================================================================
+
+      function init() {
+        preloadSheets();
+        updateGeometry();
+
+        // initial caption
+        const film = FILMS[active];
+        capTitle.textContent = film.title;
+        capSub.textContent = `${film.romaji} / ${film.kanji}`;
+        capYear.textContent = String(film.year);
+        capTitle.style.position = '';
+        capSub.style.position = '';
+        capYear.style.position = '';
+
+        // initial tab indicator
+        setTimeout(() => updateTabIndicator(active), 50);
+
+        // start loop
+        lastTime = 0;
+        rafId = requestAnimationFrame(tick);
+
+        // resize
+        window.addEventListener('resize', () => {
+          updateGeometry();
+          updatePlayRingPosition();
+        });
+      }
+
+      init();
+
+    })();
+  </script>
+</body>
+</html>
